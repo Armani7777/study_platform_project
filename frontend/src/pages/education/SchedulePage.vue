@@ -1,27 +1,58 @@
 <script setup lang="ts">
-import ResourceListPage from '@/components/common/ResourceListPage.vue'
+import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import AppButton from '@/components/ui/AppButton.vue'
+import AppPageHeader from '@/components/ui/AppPageHeader.vue'
+import AppTable from '@/components/ui/AppTable.vue'
 import type { TableColumn } from '@/components/ui/table'
-import { scheduleService } from '@/services/catalog.service'
+import { operationsService } from '@/services/operations.service'
 import type { ScheduleRow } from '@/types'
 
-const columns: TableColumn<ScheduleRow>[] = [
-  { key: 'subjectName', label: 'Subject', sortable: true },
-  { key: 'groupName', label: 'Group', sortable: true },
-  { key: 'teacherName', label: 'Teacher', sortable: true },
-  { key: 'dayOfWeek', label: 'Day', sortable: true },
-  { key: 'time', label: 'Time', sortable: true },
-  { key: 'classroom', label: 'Classroom', sortable: true },
-]
+const { t } = useI18n()
+const router = useRouter()
+const loading = ref(true)
+const rows = ref<ScheduleRow[]>([])
+
+const columns = computed<TableColumn<ScheduleRow>[]>(() => [
+  { key: 'dayOfWeek', label: t('common.day'), sortable: true },
+  { key: 'time', label: t('common.time'), sortable: true },
+  { key: 'subjectName', label: t('common.subject'), sortable: true },
+  { key: 'groupName', label: t('common.group'), sortable: true },
+  { key: 'teacherName', label: t('common.teacher'), sortable: true },
+  { key: 'classroom', label: t('common.classroom'), sortable: true },
+])
+
+onMounted(async () => {
+  const data = await operationsService.listSchedules()
+  rows.value = data.results
+  loading.value = false
+})
 </script>
 
 <template>
-  <ResourceListPage
-    title="Schedule"
-    description="Weekly slots belonging to SubjectInstance, not bare Subject."
-    :breadcrumbs="[{ label: 'Education' }, { label: 'Schedule' }]"
-    :columns="columns"
-    :loader="scheduleService.list"
-    search-placeholder="Search schedule…"
-    action-label="Add slot"
-  />
+  <div>
+    <AppPageHeader
+      :title="t('pages.schedule.title')"
+      :description="t('pages.schedule.description')"
+      :breadcrumbs="[{ label: t('nav.education') }, { label: t('nav.scheduleOverview') }]"
+    >
+      <template #actions>
+        <AppButton
+          :label="t('pages.schedule.build')"
+          icon="pi pi-calendar-plus"
+          @click="router.push('/build-schedule')"
+        />
+      </template>
+    </AppPageHeader>
+
+    <AppTable
+      :columns="columns"
+      :rows="rows"
+      :loading="loading"
+      :search-placeholder="t('pages.schedule.search')"
+      :empty-title="t('pages.schedule.emptyTitle')"
+      :empty-description="t('pages.schedule.emptyDesc')"
+    />
+  </div>
 </template>

@@ -1,25 +1,29 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ResourceListPage from '@/components/common/ResourceListPage.vue'
 import type { TableColumn } from '@/components/ui/table'
 import { studentService } from '@/services/catalog.service'
 import type { Student } from '@/types'
 
-const columns: TableColumn<Student>[] = [
-  { key: 'fullName', label: 'Name', sortable: true },
-  { key: 'email', label: 'Email', sortable: true },
-  { key: 'groupName', label: 'Group', sortable: true },
-  { key: 'status', label: 'Status', sortable: true },
-]
+const { t } = useI18n()
+
+const columns = computed<TableColumn<Student>[]>(() => [
+  { key: 'fullName', label: t('common.name'), sortable: true },
+  { key: 'email', label: t('common.email'), sortable: true },
+  { key: 'groupName', label: t('common.group'), sortable: true },
+  { key: 'status', label: t('common.status'), sortable: true },
+])
 </script>
 
 <template>
   <ResourceListPage
-    title="Students"
-    description="Student profiles. Group membership is historical via Enrollment on the backend."
-    :breadcrumbs="[{ label: 'People' }, { label: 'Students' }]"
+    :title="t('pages.students.title')"
+    :description="t('pages.students.description')"
+    :breadcrumbs="[{ label: t('nav.people') }, { label: t('nav.students') }]"
     :columns="columns"
     :loader="studentService.list"
-    search-placeholder="Search students…"
-    action-label="Add student"
+    :search-placeholder="t('pages.students.search')"
+    :action-label="t('pages.students.add')"
   />
 </template>

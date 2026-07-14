@@ -1,24 +1,28 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ResourceListPage from '@/components/common/ResourceListPage.vue'
 import type { TableColumn } from '@/components/ui/table'
 import { academicYearService } from '@/services/catalog.service'
 import type { AcademicYear } from '@/types'
 
-const columns: TableColumn<AcademicYear>[] = [
-  { key: 'name', label: 'Name', sortable: true },
-  { key: 'startDate', label: 'Start', sortable: true },
-  { key: 'endDate', label: 'End', sortable: true },
-]
+const { t } = useI18n()
+
+const columns = computed<TableColumn<AcademicYear>[]>(() => [
+  { key: 'name', label: t('common.name'), sortable: true },
+  { key: 'startDate', label: t('common.start'), sortable: true },
+  { key: 'endDate', label: t('common.end'), sortable: true },
+])
 </script>
 
 <template>
   <ResourceListPage
-    title="Academic Years"
-    description="Calendar years scoped to each university."
-    :breadcrumbs="[{ label: 'Academic' }, { label: 'Academic Years' }]"
+    :title="t('pages.academicYears.title')"
+    :description="t('pages.academicYears.description')"
+    :breadcrumbs="[{ label: t('nav.academicCatalog') }, { label: t('nav.academicYears') }]"
     :columns="columns"
     :loader="academicYearService.list"
-    search-placeholder="Search years…"
-    action-label="Add academic year"
+    :search-placeholder="t('pages.academicYears.search')"
+    :action-label="t('pages.academicYears.add')"
   />
 </template>

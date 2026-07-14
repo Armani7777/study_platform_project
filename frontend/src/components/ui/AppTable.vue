@@ -1,10 +1,13 @@
 <script setup lang="ts" generic="T extends object">
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppEmptyState from '@/components/ui/AppEmptyState.vue'
 import AppInput from '@/components/ui/AppInput.vue'
 import AppLoader from '@/components/ui/AppLoader.vue'
 import type { TableColumn } from '@/components/ui/table'
+
+const { t } = useI18n()
 
 const props = withDefaults(
   defineProps<{
@@ -15,10 +18,11 @@ const props = withDefaults(
     pageSize?: number
     emptyTitle?: string
     emptyDescription?: string
+    embedded?: boolean
   }>(),
   {
     pageSize: 8,
-    searchPlaceholder: 'Search…',
+    embedded: false,
   },
 )
 
@@ -67,10 +71,13 @@ function toggleSort(column: TableColumn<T>) {
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-2xl border border-surface-200 bg-white shadow-(--shadow-app)">
-    <div class="flex flex-col gap-3 border-b border-surface-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+  <div
+    class="overflow-hidden bg-white"
+    :class="embedded ? '' : 'rounded-2xl border border-surface-200 shadow-(--shadow-app)'"
+  >
+    <div class="flex flex-col gap-3 border-b border-surface-100 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
       <div class="w-full sm:max-w-sm">
-        <AppInput v-model="search" :placeholder="searchPlaceholder" />
+        <AppInput v-model="search" :placeholder="searchPlaceholder || t('common.search')" />
       </div>
       <div v-if="$slots.toolbar" class="flex items-center gap-2">
         <slot name="toolbar" />
@@ -139,12 +146,12 @@ function toggleSort(column: TableColumn<T>) {
 
     <div
       v-if="!loading && rows.length"
-      class="flex items-center justify-between border-t border-surface-100 px-4 py-3 text-sm text-surface-500"
+      class="flex items-center justify-between border-t border-surface-100 px-4 py-3.5 text-sm text-surface-500 sm:px-5"
     >
-      <span>{{ sortedRows.length }} results</span>
+      <span>{{ t('common.results', { count: sortedRows.length }) }}</span>
       <div class="flex items-center gap-2">
         <AppButton
-          label="Prev"
+          :label="t('common.prev')"
           variant="secondary"
           size="sm"
           :disabled="page <= 1"
@@ -152,7 +159,7 @@ function toggleSort(column: TableColumn<T>) {
         />
         <span>{{ page }} / {{ totalPages }}</span>
         <AppButton
-          label="Next"
+          :label="t('common.next')"
           variant="secondary"
           size="sm"
           :disabled="page >= totalPages"

@@ -1,13 +1,26 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
-import { navigation } from '@/app/navigation'
+import { navigationForRole } from '@/app/navigation'
+import { useAuthStore } from '@/stores/auth.store'
 import { useUiStore } from '@/stores/ui.store'
 
+const { t } = useI18n()
 const route = useRoute()
 const ui = useUiStore()
+const auth = useAuthStore()
 const { sidebarCollapsed } = storeToRefs(ui)
+const { user } = storeToRefs(auth)
+
+const sections = computed(() => navigationForRole(user.value?.role || 'administrator'))
+
+const roleLabel = computed(() => {
+  const role = user.value?.role
+  if (!role) return t('roles.guest')
+  return t(`roles.${role}`)
+})
 
 const widthClass = computed(() =>
   sidebarCollapsed.value ? 'w-[var(--app-sidebar-collapsed)]' : 'w-[var(--app-sidebar-width)]',
@@ -31,25 +44,25 @@ function isActive(path?: string) {
         SP
       </div>
       <div v-if="!sidebarCollapsed" class="min-w-0">
-        <p class="truncate text-sm font-semibold text-surface-900">Study Platform</p>
-        <p class="truncate text-xs text-surface-500">Academic management</p>
+        <p class="truncate text-sm font-semibold text-surface-900">{{ t('app.name') }}</p>
+        <p class="truncate text-xs text-surface-500">{{ roleLabel }}</p>
       </div>
     </div>
 
     <nav class="flex-1 overflow-y-auto px-3 py-4">
-      <div v-for="section in navigation" :key="section.label" class="mb-5">
+      <div v-for="section in sections" :key="section.labelKey" class="mb-5">
         <p
           v-if="!sidebarCollapsed"
           class="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-surface-400"
         >
-          {{ section.label }}
+          {{ t(section.labelKey) }}
         </p>
         <div class="space-y-1">
           <RouterLink
             v-for="item in section.items"
-            :key="item.label"
+            :key="item.labelKey"
             :to="item.to || '/'"
-            :title="item.label"
+            :title="t(item.labelKey)"
             :class="[
               'flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition',
               isActive(item.to)
@@ -59,7 +72,7 @@ function isActive(path?: string) {
             ]"
           >
             <i :class="[item.icon, 'text-base']" />
-            <span v-if="!sidebarCollapsed" class="truncate">{{ item.label }}</span>
+            <span v-if="!sidebarCollapsed" class="truncate">{{ t(item.labelKey) }}</span>
           </RouterLink>
         </div>
       </div>

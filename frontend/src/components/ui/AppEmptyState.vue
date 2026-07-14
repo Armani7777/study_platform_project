@@ -1,9 +1,16 @@
 <script setup lang="ts">
-defineProps<{
-  title?: string
-  description?: string
-  icon?: string
-}>()
+import { useI18n } from 'vue-i18n'
+
+withDefaults(
+  defineProps<{
+    title?: string
+    description?: string
+    icon?: string
+  }>(),
+  {},
+)
+
+const { t } = useI18n()
 </script>
 
 <template>
@@ -12,9 +19,9 @@ defineProps<{
       <i :class="icon || 'pi pi-inbox'" />
     </div>
     <div>
-      <p class="text-sm font-medium text-surface-800">{{ title || 'Nothing here yet' }}</p>
+      <p class="text-sm font-medium text-surface-800">{{ title || t('common.nothingHere') }}</p>
       <p class="mt-1 max-w-sm text-sm text-surface-500">
-        {{ description || 'When records appear, they will show up in this list.' }}
+        {{ description || t('common.nothingHereDesc') }}
       </p>
     </div>
     <div v-if="$slots.actions" class="mt-2">
